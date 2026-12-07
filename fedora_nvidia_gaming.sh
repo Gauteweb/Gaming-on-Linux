@@ -2,9 +2,9 @@
 
 # Skript skrevet av: Gaute Holmin.
 # Første versjon utgitt: 19/5-2026.
-# Dette skriptet vil installere alt du trenger for å komme gang med gaming på Fedora Linux (Workstation og KDE Plasma Desktop) med Nvidia grafikkort.
+# Dette skriptet vil installere alt du trenger for å komme gang med gaming på Fedora Linux 45 (Workstation og KDE Plasma Desktop) med Nvidia grafikkort.
 # Skriptet vil også gjøre noen steg som forbedrer ytelsen på Fedora for gaming.
-# Skriptet er skrevet og testet på Fedora 44, men bør virke på alle Fedora-baserte distroer.
+# Skriptet er skrevet og testet på Fedora 45, men bør virke på alle Fedora-baserte distroer.
 # En forutsetning for dette skriptet er at du har aktivert tredjeparts repo's (Enable Third Party Repositories). Dette gjør du enkelt i GUI på Fedora.
 # For å kunne kjøre skriptet etter nedlasting må du åpne en terminal i mappen du har lastet ned skriptet og bruke kommandoene:
 # chmod +x fedora_nvidia_gaming.sh
@@ -63,9 +63,17 @@ echo -e "\nInstallerer alle ffmpeg codecs (trengs ofte for cutscenes og intro ti
 sudo dnf swap ffmpeg-free ffmpeg --allowerasing
 read -p "Trykk [Enter] for å fortsette..."
 
-# Gstreamer framework og mer..
+# Gstreamer framework og mer.. (DNF5 gjenkjenner ikke @multimedia-gruppen, så vi installerer pakkene individuelt)
 echo -e "\nInstallerer andre proprietære codecs du kan trenge."
-sudo dnf update @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin
+sudo dnf install --setopt="install_weak_deps=False" \
+  gstreamer1-plugins-good \
+  gstreamer1-plugins-bad-free \
+  gstreamer1-plugins-bad-freeworld \
+  gstreamer1-plugins-ugly \
+  gstreamer1-plugins-ugly-free \
+  gstreamer1-plugin-openh264 \
+  gstreamer1-plugin-libav \
+  --exclude=PackageKit-gstreamer-plugin
 read -p "Trykk [Enter] for å fortsette..."
 
 # Installere GameMode
@@ -73,9 +81,12 @@ echo -e "\nInstallerer Gamemode via DNF (det kan hende dette er installert fra f
 sudo dnf install gamemode
 read -p "Trykk [Enter] for å fortsette..."
 
+# Legger til ufiltrert Flathub (Fedoras tredjeparts-filter inneholder ikke alle spill-apper)
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
 # Installere ProtonPlus
 echo -e "\nInstallerer ProtonPlus via Flatpak."
-flatpak install flathub com.vysp3r.ProtonPlus
+flatpak install --user flathub com.vysp3r.ProtonPlus
 read -p "Trykk [Enter] for å fortsette..."
 
 # Installere Protontricks
@@ -90,7 +101,7 @@ read -p "Trykk [Enter] for å fortsette..."
 
 # Installere Heroic Launcher
 echo -e "\nInstallerer Heroic Launcher via Flatpak (for å kunne spille spill fra Epic og GoG)."
-flatpak install heroic
+flatpak install --user flathub com.heroicgameslauncher.hgl
 read -p "Trykk [Enter] for å fortsette..."
 
 # Justerer kjerneparametre for gaming
